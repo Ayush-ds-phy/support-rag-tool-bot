@@ -1,12 +1,51 @@
+import os
+from pathlib import Path
 import uuid
 import httpx
 import streamlit as st
+from src.agent import SupportAgent
+from src.db import DEFAULT_DB_PATH, init_schema, seed_orders
+from src.ingest import DEFAULT_CHROMA_DIR, ingest_kb
 
-API_URL = "http://127.0.0.1:8000/chat"
+# Load Streamlit Cloud secrets into env vars (silently skipped locally if no secrets.toml)
+try:
+    for key, value in st.secrets.items():
+        if isinstance(value, str):
+            os.environ.setdefault(key, value)
+except Exception:
+    pass
+
+API_URL = os.getenv("API_URL", "").strip()
 
 st.set_page_config(page_title="Support RAG + Tool Bot", layout="centered")
 st.title("Grounded Support Agent")
 st.caption("RAG over Markdown policies (ChromaDB) + live order tools (DuckDB)")
+
+
+@st.cache_resource(show_spinner="Initializing knowledge base and order database...")
+def init_local_agents() -> dict[str, SupportAgent]:
+    if not Path(DEFAULT_DB_PATH).exists():
+        init_schema(DEFAULT_DB_PATH)
+        seed_orders(DEFAULT_DB_PATH)
+    ingest_kb(chroma_dir=DEFAULT_CHROMA_DIR)
+    return {}
+
+
+def run_agent(prompt: str, session_id: str, provider: str) -> dict:
+    if API_URL:
+        resp = httpx.post(
+            API_URL,
+            json={"message": prompt, "session_id": session_id, "provider": provider},
+            timeout=60.0,
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+    agents = init_local_agents()
+    if provider not in agents:
+        agents[provider] = SupportAgent(provider=provider)
+    return agents[provider].run(message=prompt, session_id=session_id)
+
 
 if "session_id" not in st.session_state:
     st.session_state.session_id = f"sess-{uuid.uuid4().hex[:8]}"
@@ -77,25 +116,9 @@ if prompt := st.chat_input("Ask about policies, order status, or escalations..."
     with st.chat_message("assistant"):
         with st.spinner(f"Running {provider}..."):
             try:
-                resp = httpx.post(
-                    API_URL,
-                    json={
-                        "message": prompt,
-                        "session_id": st.session_state.session_id,
-                        "provider": provider,
-                    },
-                    timeout=60.0,
-                )
-                resp.raise_for_status()
-                data = resp.json()
-            except httpx.ConnectError:
-                st.error(
-                    "Could not reach the FastAPI server at http://127.0.0.1:8000. "
-                    "Start it first with: `uvicorn src.api:app --reload`"
-                )
-                st.stop()
-            except httpx.HTTPStatusError as exc:
-                st.error(f"API error ({exc.response.status_code}): {exc.response.text}")
+                data = run_agent(prompt, st.session_state.session_id, provider)
+            except Exception as exc:
+                st.error(f"Request failed: {exc}")
                 st.stop()
 
         st.markdown(data["answer"])
