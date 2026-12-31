@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/support.duckdb
+data/chroma/
+.env

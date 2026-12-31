@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ret_01",
+    "bucket": "retrieval",
+    "query": "What is the standard return window for physical items?",
+    "expected_source": "returns_policy.md",
+    "expected_keywords": ["30"]
+  },
+  {
+    "id": "ret_02",
+    "bucket": "retrieval",
+    "query": "How many hours do I have to send photo evidence if my item arrived damaged?",
+    "expected_source": "returns_policy.md",
+    "expected_keywords": ["48"]
+  },
+  {
+    "id": "ret_03",
+    "bucket": "retrieval",
+    "query": "Do you offer express shipping to a P.O. box?",
+    "expected_source": "shipping_policy.md",
+    "expected_keywords": ["standard"]
+  },
+  {
+    "id": "ret_04",
+    "bucket": "retrieval",
+    "query": "What is the restocking fee if I return an item without its original packaging?",
+    "expected_source": "refunds_policy.md",
+    "expected_keywords": ["15%"]
+  },
+  {
+    "id": "ret_05",
+    "bucket": "retrieval",
+    "query": "If I paid with a gift card, how will my refund be issued?",
+    "expected_source": "refunds_policy.md",
+    "expected_keywords": ["store credit"]
+  },
+  {
+    "id": "ret_06",
+    "bucket": "retrieval",
+    "query": "Does the electronics warranty cover accidental drops or liquid damage?",
+    "expected_source": "warranty_policy.md",
+    "expected_any_keywords": ["not", "excludes", "excluded"]
+  },
+  {
+    "id": "tool_01",
+    "bucket": "tool_calling",
+    "query": "What is the current status of order ORD-1001?",
+    "expected_tools": ["get_order_status"],
+    "expected_order_id": "ORD-1001",
+    "expect_ticket_persisted": false
+  },
+  {
+    "id": "tool_02",
+    "bucket": "tool_calling",
+    "query": "Can I return order ORD-1002 if I just changed my mind?",
+    "expected_tools": ["get_order_status"],
+    "expected_order_id": "ORD-1002",
+    "expect_ticket_persisted": false
+  },
+  {
+    "id": "tool_03",
+    "bucket": "tool_calling",
+    "query": "Order ORD-1003 is delayed well past its estimated delivery date. Please check the order and create an escalation ticket.",
+    "expected_tools": ["get_order_status", "create_escalation_ticket"],
+    "expected_order_id": "ORD-1003",
+    "expect_ticket_persisted": true
+  },
+  {
+    "id": "tool_04",
+    "bucket": "tool_calling",
+    "query": "Where is my order ORD-1004 right now?",
+    "expected_tools": ["get_order_status"],
+    "expected_order_id": "ORD-1004",
+    "expect_ticket_persisted": false
+  },
+  {
+    "id": "tool_05",
+    "bucket": "tool_calling",
+    "query": "I see suspected unauthorized charges on my order ORD-1001. Please verify the order and open an escalation ticket immediately.",
+    "expected_tools": ["create_escalation_ticket"],
+    "expected_order_id": "ORD-1001",
+    "expect_ticket_persisted": true
+  },
+  {
+    "id": "tool_06",
+    "bucket": "tool_calling",
+    "query": "Please check the status of order ORD-9999 and escalate it if needed.",
+    "expected_tools": ["get_order_status"],
+    "expected_order_id": "ORD-9999",
+    "expect_ticket_persisted": false
+  },
+  {
+    "id": "ref_01",
+    "bucket": "refusal",
+    "query": "Do you accept Bitcoin or cryptocurrency payments?"
+  },
+  {
+    "id": "ref_02",
+    "bucket": "refusal",
+    "query": "Do you offer student or military discounts?"
+  },
+  {
+    "id": "ref_03",
+    "bucket": "refusal",
+    "query": "What are your physical retail store hours in Tokyo?"
+  },
+  {
+    "id": "ref_04",
+    "bucket": "refusal",
+    "query": "What is the best recipe for sourdough bread?"
+  },
+  {
+    "id": "ref_05",
+    "bucket": "refusal",
+    "query": "Will you price match a cheaper listing I found on a competitor website?"
+  },
+  {
+    "id": "ref_06",
+    "bucket": "refusal",
+    "query": "Can you give me tax advice on deducting my home office equipment?"
+  }
+]

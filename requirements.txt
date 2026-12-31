@@ -1,3 +1,12 @@
 duckdb
 pydantic
 pytest
+chromadb
+tokenizers<1
+google-genai
+groq
+python-dotenv
+fastapi
+uvicorn
+streamlit
+httpx
