@@ -2,6 +2,16 @@
 
 A multi-provider customer support agent grounded in Markdown policy documents (ChromaDB) with live order lookups and escalation ticket persistence (DuckDB), exposed via FastAPI and a Streamlit UI with an expandable citation and tool-call trace.
 
+## Demo
+
+### Chained Order Lookup, Policy Citations & Escalation Ticket (Gemini)
+![Order lookup and escalation ticket creation with policy citations](demo-escalation-trace.png)
+
+### Custom-Item Return Reasoning (Groq)
+![Custom item return check showing DuckDB tool output and returns policy citation](demo-custom-return.png)
+
+### Local Out-of-Scope Refusal Gate (0 Citations, 0 Tools)
+![Out-of-scope Bitcoin refusal blocked locally with zero citations and zero tool calls](demo-refusal-gate.png)
 ## Architecture
 
 1. **Knowledge Base & Retrieval (`src/ingest.py`, `src/retriever.py`)**
